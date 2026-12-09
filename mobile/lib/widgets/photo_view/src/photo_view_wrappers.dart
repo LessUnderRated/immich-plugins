@@ -39,6 +39,7 @@ class ImageWrapper extends StatefulWidget {
     this.disableScaleGestures,
     required this.errorBuilder,
     required this.enablePanAlways,
+    this.imageOverlay,
     required this.index,
   });
 
@@ -74,6 +75,7 @@ class ImageWrapper extends StatefulWidget {
   final bool? disableGestures;
   final bool? disableScaleGestures;
   final bool? enablePanAlways;
+  final Widget? imageOverlay;
   final int index;
 
   @override
@@ -245,6 +247,7 @@ class _ImageWrapperState extends State<ImageWrapper> {
       disableGestures: widget.disableGestures ?? false,
       disableScaleGestures: widget.disableScaleGestures ?? false,
       enablePanAlways: widget.enablePanAlways ?? false,
+      imageOverlay: widget.imageOverlay,
     );
   }
 

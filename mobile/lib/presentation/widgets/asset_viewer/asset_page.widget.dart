@@ -17,6 +17,7 @@ import 'package:immich_mobile/presentation/plugins/plugin_ui.dart';
 import 'package:immich_mobile/presentation/widgets/asset_viewer/asset_details.widget.dart';
 import 'package:immich_mobile/presentation/widgets/asset_viewer/asset_stack.provider.dart';
 import 'package:immich_mobile/presentation/widgets/asset_viewer/asset_stack.widget.dart';
+import 'package:immich_mobile/presentation/widgets/asset_viewer/hdr_image_overlay.widget.dart';
 import 'package:immich_mobile/presentation/widgets/asset_viewer/ocr_overlay.widget.dart';
 import 'package:immich_mobile/presentation/widgets/asset_viewer/video_viewer.widget.dart';
 import 'package:immich_mobile/presentation/widgets/asset_viewer/viewer_carousel.widget.dart';
@@ -513,7 +514,10 @@ class _AssetPageState extends ConsumerState<AssetPage> {
     );
 
     if (asset.isImage && !isPlayingMotionVideo) {
-      Widget photoView(ImageProvider provider) => PhotoView(
+      final censorActive = ref.watch(viewerCensorActiveProvider);
+      final hdrOverlay = isCurrent && !censorActive ? HdrImageOverlay.forProvider(imageProvider) : null;
+
+      Widget photoView(ImageProvider provider, {Widget? overlay}) => PhotoView(
         key: Key(asset.heroTag),
         index: widget.index,
         imageProvider: provider,
@@ -535,6 +539,7 @@ class _AssetPageState extends ConsumerState<AssetPage> {
         onLongPressStart: asset.isMotionPhoto || ViewerGestures.isHooked ? _onLongPress : null,
         onDoubleTap: ViewerGestures.isHooked ? _onDoubleTap : null,
         onScaleEnd: ViewerGestures.isHooked ? _onScaleEnd : null,
+        imageOverlay: overlay,
         errorBuilder: (_, _, _) => SizedBox(
           width: size.width,
           height: size.height,
@@ -542,10 +547,12 @@ class _AssetPageState extends ConsumerState<AssetPage> {
         ),
       );
 
-      Widget original() =>
-          ProgressiveImage(provider: imageProvider, builder: (context, provider) => photoView(provider));
+      Widget original() => ProgressiveImage(
+        provider: imageProvider,
+        builder: (context, provider) => photoView(provider, overlay: hdrOverlay),
+      );
 
-      if (ref.watch(viewerCensorActiveProvider)) {
+      if (censorActive) {
         return CensoredPhoto(asset: asset, original: original, censored: photoView);
       }
       return original();

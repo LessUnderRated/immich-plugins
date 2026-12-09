@@ -269,6 +269,7 @@ class PhotoView extends StatefulWidget {
     this.disableScaleGestures,
     this.errorBuilder,
     this.enablePanAlways,
+    this.imageOverlay,
   }) : child = null,
        childSize = null;
 
@@ -313,6 +314,7 @@ class PhotoView extends StatefulWidget {
     this.disableGestures,
     this.enablePanAlways,
   }) : semanticLabel = null,
+       imageOverlay = null,
        errorBuilder = null,
        imageProvider = null,
        gaplessPlayback = false,
@@ -456,6 +458,8 @@ class PhotoView extends StatefulWidget {
   /// Enable pan the widget even if it's smaller than the hole parent widget.
   /// Useful when you want to drag a widget without restrictions.
   final bool? enablePanAlways;
+
+  final Widget? imageOverlay;
 
   final int index;
 
@@ -621,6 +625,7 @@ class _PhotoViewState extends State<PhotoView> with AutomaticKeepAliveClientMixi
                 disableScaleGestures: widget.disableScaleGestures,
                 errorBuilder: widget.errorBuilder,
                 enablePanAlways: widget.enablePanAlways,
+                imageOverlay: widget.imageOverlay,
                 index: widget.index,
               );
       },

@@ -14,6 +14,7 @@ import app.alextran.immich.core.HttpClientManager
 import app.alextran.immich.core.ImmichPlugin
 import app.alextran.immich.core.NetworkApiPlugin
 import me.albemala.native_video_player.NativeVideoPlayerPlugin
+import app.alextran.immich.images.HdrImages
 import app.alextran.immich.images.LocalImageApi
 import app.alextran.immich.images.LocalImagesImpl
 import app.alextran.immich.images.RemoteImageApi
@@ -49,6 +50,8 @@ class MainActivity : FlutterFragmentActivity() {
     dexPlugins.activity = this
     flutterEngine.platformViewsController.registry.registerViewFactory(DexPluginHost.VIEW_TYPE, dexPlugins)
     DeviceMediaWriter(this, flutterEngine.dartExecutor.binaryMessenger)
+    val hdrImages = HdrImages(this, flutterEngine.dartExecutor.binaryMessenger)
+    flutterEngine.platformViewsController.registry.registerViewFactory(HdrImages.VIEW_TYPE, hdrImages)
     // immich/plugin_native and immich/plugin_video channels, platform view lookup for video sessions.
     PluginRuntime.attachEngine(flutterEngine, this)
   }

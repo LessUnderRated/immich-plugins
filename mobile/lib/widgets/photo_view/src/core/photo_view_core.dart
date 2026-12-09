@@ -54,6 +54,7 @@ class PhotoViewCore extends StatefulWidget {
     required this.disableGestures,
     required this.disableScaleGestures,
     required this.enablePanAlways,
+    this.imageOverlay,
   }) : customChild = null;
 
   const PhotoViewCore.customChild({
@@ -84,6 +85,7 @@ class PhotoViewCore extends StatefulWidget {
     required this.enablePanAlways,
   }) : semanticLabel = null,
        imageProvider = null,
+       imageOverlay = null,
        gaplessPlayback = false;
 
   final Decoration? backgroundDecoration;
@@ -93,6 +95,7 @@ class PhotoViewCore extends StatefulWidget {
   final PhotoViewHeroAttributes? heroAttributes;
   final bool enableRotation;
   final Widget? customChild;
+  final Widget? imageOverlay;
 
   final PhotoViewControllerBase controller;
   final PhotoViewScaleStateController scaleStateController;
@@ -391,7 +394,7 @@ class PhotoViewCoreState extends State<PhotoViewCore>
 
           final Widget customChildLayout = CustomSingleChildLayout(
             delegate: _CenterWithOriginalSizeDelegate(scaleBoundaries.childSize, basePosition, useImageScale),
-            child: _buildHero(_buildChild()),
+            child: _withOverlay(_buildHero(_buildChild())),
           );
 
           final child = Container(
@@ -435,6 +438,27 @@ class PhotoViewCoreState extends State<PhotoViewCore>
           return Container();
         }
       },
+    );
+  }
+
+  Widget _withOverlay(Widget image) {
+    if (widget.hasCustomChild) {
+      return image;
+    }
+    final overlay = widget.imageOverlay;
+    return Stack(
+      children: [
+        image,
+        if (overlay != null)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: FittedBox(
+                fit: BoxFit.fill,
+                child: SizedBox.fromSize(size: scaleBoundaries.childSize * scaleBoundaries.initialScale, child: overlay),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
