@@ -8,9 +8,16 @@ import 'package:collection/collection.dart';
 import 'package:flutter/painting.dart';
 import 'package:image/image.dart' as img;
 import 'package:immich_mobile/domain/models/asset_edit.model.dart';
+import 'package:immich_mobile/infrastructure/loaders/platform_image_decoder.dart';
 import 'package:openapi/api.dart' show MirrorAxis, MosaicParameters, MosaicStroke, MosaicStrokeMode;
 
 Future<ui.Image> decodeEditableImage(Uint8List bytes) async {
+  if (!PlatformImageDecoder.flutterDecodes(bytes)) {
+    final decoded = await PlatformImageDecoder.decode(bytes);
+    if (decoded != null) {
+      return decoded;
+    }
+  }
   final codec = await ui.instantiateImageCodec(bytes);
   try {
     return (await codec.getNextFrame()).image;

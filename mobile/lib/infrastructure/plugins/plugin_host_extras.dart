@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:image/image.dart' as img;
+import 'package:immich_mobile/utils/asset_edit_renderer.utils.dart';
 import 'package:path/path.dart' as p;
 
 class PluginHostExtras {
@@ -95,10 +96,7 @@ class PluginHostExtras {
   }
 
   static Future<Map<String, dynamic>> encodePixels(Uint8List bytes, {int? maxSize}) async {
-    final codec = await ui.instantiateImageCodec(bytes);
-    final frame = await codec.getNextFrame();
-    codec.dispose();
-    var image = frame.image;
+    var image = await decodeEditableImage(bytes);
     try {
       final longest = image.width > image.height ? image.width : image.height;
       if (maxSize != null && maxSize > 0 && longest > maxSize) {

@@ -6,9 +6,11 @@ import 'package:async/async.dart';
 import 'package:flutter/widgets.dart';
 import 'package:immich_mobile/domain/models/asset/base_asset.model.dart';
 import 'package:immich_mobile/infrastructure/loaders/image_request.dart';
+import 'package:immich_mobile/infrastructure/loaders/platform_image_decoder.dart';
 import 'package:immich_mobile/infrastructure/plugins/plugin_api/viewer/image_pipeline.dart';
 import 'package:immich_mobile/infrastructure/repositories/settings.repository.dart';
 import 'package:immich_mobile/presentation/widgets/images/local_image_provider.dart';
+import 'package:immich_mobile/presentation/widgets/images/platform_decoded_image_provider.dart';
 import 'package:immich_mobile/presentation/widgets/images/remote_image_provider.dart';
 import 'package:immich_mobile/presentation/widgets/timeline/constants.dart';
 import 'package:logging/logging.dart';
@@ -226,7 +228,9 @@ ImageProvider getFullImageProvider(
   // Create new provider and cache it
   final ImageProvider provider;
   if (localFilePath != null) {
-    provider = FileImage(File(localFilePath));
+    provider = _flutterDecodesFile(localFilePath)
+        ? FileImage(File(localFilePath))
+        : PlatformDecodedImageProvider.file(localFilePath);
   } else if (_shouldUseLocalAsset(asset)) {
     final id = asset is LocalAsset ? asset.id : (asset as RemoteAsset).localId!;
     provider = LocalFullImageProvider(
@@ -287,6 +291,19 @@ ImageProvider? getThumbnailImageProvider(
           assetType: asset.type,
         )
       : null;
+}
+
+bool _flutterDecodesFile(String path) {
+  try {
+    final file = File(path).openSync();
+    try {
+      return PlatformImageDecoder.flutterDecodes(file.readSync(16));
+    } finally {
+      file.closeSync();
+    }
+  } on FileSystemException {
+    return true;
+  }
 }
 
 bool _shouldUseLocalAsset(BaseAsset asset) =>

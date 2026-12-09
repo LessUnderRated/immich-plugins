@@ -19,6 +19,7 @@ import 'package:immich_mobile/presentation/actions/action_ids.dart';
 import 'package:immich_mobile/presentation/pages/edit/editor.provider.dart';
 import 'package:immich_mobile/presentation/pages/edit/editor_session.provider.dart';
 import 'package:immich_mobile/presentation/widgets/images/image_provider.dart';
+import 'package:immich_mobile/presentation/widgets/images/platform_decoded_image_provider.dart';
 import 'package:immich_mobile/providers/background_sync.provider.dart';
 import 'package:immich_mobile/providers/device_plugins.provider.dart';
 import 'package:immich_mobile/providers/infrastructure/asset.provider.dart';
@@ -186,7 +187,7 @@ Future<EditImageRoute?> prepareImageEditor(ProviderReader read, BaseAsset asset,
       read(editorStateProvider.notifier).init(existing, exif);
       read(editorSessionProvider.notifier).start(asset: asset, bytes: bytes, width: exif.width, height: exif.height);
       return EditImageRoute(
-        image: Image.memory(bytes),
+        image: Image(image: PlatformDecodedImageProvider.memory(bytes)),
         applyEdits: (edits) => applyDeviceEdits(read, asset, edits),
         saveAsCopy: (edits) => saveDeviceEditsAsCopy(read, asset, edits),
       );

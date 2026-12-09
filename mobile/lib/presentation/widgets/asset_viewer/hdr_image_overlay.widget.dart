@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:immich_mobile/infrastructure/plugins/plugin_api/viewer/image_pipeline.dart';
 import 'package:immich_mobile/infrastructure/repositories/hdr_image.repository.dart';
 import 'package:immich_mobile/presentation/widgets/images/local_image_provider.dart';
+import 'package:immich_mobile/presentation/widgets/images/platform_decoded_image_provider.dart';
 
 class HdrImageOverlay extends StatefulWidget {
   final String? localId;
@@ -23,6 +24,7 @@ class HdrImageOverlay extends StatefulWidget {
       subject: ImageSubject(localId: id, checksum: checksum, type: assetType),
     ),
     FileImage(:final file) => HdrImageOverlay._(key: ValueKey('hdr:${file.path}'), filePath: file.path),
+    PlatformDecodedImageProvider(path: final String path) => HdrImageOverlay._(key: ValueKey('hdr:$path'), filePath: path),
     _ => null,
   };
 
